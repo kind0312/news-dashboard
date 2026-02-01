@@ -1,0 +1,48 @@
+<div class="space-y-4">
+    <div>
+        <div class="flex items-center gap-2 mb-2">
+            <span class="text-xs font-medium px-2 py-0.5 rounded
+                {% if article.source == 'google' %}bg-blue-900/50 text-blue-400
+                {% elif article.source == 'naver' %}bg-green-900/50 text-green-400
+                {% else %}bg-yellow-900/50 text-yellow-400{% endif %}">
+                {{ article.source | upper }}
+            </span>
+            {% if article.published_at %}
+            <span class="text-xs text-gray-500">{{ article.published_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            {% endif %}
+        </div>
+        <h4 class="text-white font-bold mb-2">{{ article.title }}</h4>
+        <a href="{{ article.url }}" target="_blank" rel="noopener"
+           class="text-blue-400 hover:text-blue-300 text-sm underline">
+            원문 보기 &rarr;
+        </a>
+    </div>
+
+    <div class="border-t border-gray-700 pt-4">
+        <h5 class="text-sm font-semibold text-gray-300 mb-2">
+            {% if ANTHROPIC_API_KEY %}&#129302; AI 요약{% else %}&#128196; 본문 발췌 요약{% endif %}
+        </h5>
+        <p class="text-gray-400 text-sm leading-relaxed whitespace-pre-line">{{ article.summary }}</p>
+    </div>
+
+    {% if article.related_urls %}
+    {% set related = article.related_urls | from_json %}
+    {% if related %}
+    <div class="border-t border-gray-700 pt-4">
+        <h5 class="text-sm font-semibold text-gray-300 mb-2">다른 출처</h5>
+        <div class="flex flex-wrap gap-2">
+            {% for r in related %}
+            <a href="{{ r.url }}" target="_blank" rel="noopener"
+               class="text-xs px-2 py-1 rounded border
+                      {% if r.source == 'google' %}border-blue-800 text-blue-400
+                      {% elif r.source == 'naver' %}border-green-800 text-green-400
+                      {% else %}border-yellow-800 text-yellow-400{% endif %}
+                      hover:underline">
+                {{ r.source | upper }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>

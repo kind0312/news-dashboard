@@ -1,0 +1,44 @@
+{% if message is defined and message %}
+<div class="bg-green-900/30 border border-green-800 text-green-300 text-sm px-4 py-2 rounded-lg mb-4">
+    {{ message }}
+</div>
+{% endif %}
+
+<!-- 키워드 추가 폼 -->
+<form hx-post="/keywords" hx-target="#keyword-section" hx-swap="innerHTML"
+      class="flex gap-2 mb-6">
+    <input type="text" name="name" placeholder="키워드 입력 (예: 인공지능, 삼성전자)"
+           required autocomplete="off"
+           class="flex-1 bg-gray-800 border border-gray-700 text-white text-sm rounded-lg px-4 py-2
+                  focus:border-blue-500 focus:outline-none placeholder-gray-500">
+    <button type="submit"
+            class="bg-blue-600 hover:bg-blue-700 text-white text-sm px-6 py-2 rounded-lg transition whitespace-nowrap">
+        추가
+    </button>
+</form>
+
+<!-- 키워드 목록 -->
+{% if keywords %}
+<div class="space-y-2">
+    {% for kw in keywords %}
+    <div class="flex items-center justify-between bg-gray-900 border border-gray-800 rounded-lg px-4 py-3">
+        <div>
+            <span class="text-white font-medium">{{ kw.name }}</span>
+            <span class="text-xs text-gray-500 ml-2">
+                {{ kw.created_at.strftime('%Y-%m-%d') if kw.created_at else '' }}
+            </span>
+            <span class="text-xs text-gray-600 ml-1">
+                ({{ kw.articles | length }}개 기사)
+            </span>
+        </div>
+        <button hx-delete="/keywords/{{ kw.id }}" hx-target="#keyword-section" hx-swap="innerHTML"
+                hx-confirm="'{{ kw.name }}' 키워드를 삭제하시겠습니까? 관련 기사도 함께 삭제됩니다."
+                class="text-red-400 hover:text-red-300 text-sm transition">
+            삭제
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-gray-500 text-center py-8">등록된 키워드가 없습니다. 위에서 키워드를 추가하세요.</p>
+{% endif %}

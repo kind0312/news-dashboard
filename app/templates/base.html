@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>뉴스 대시보드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: { 800: '#1a1a2e', 900: '#0f0f23', 700: '#16213e' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: inline-block; }
+        .htmx-request.htmx-indicator { display: inline-block; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .animate-spin { animation: spin 1s linear infinite; }
+        .source-google { border-left: 3px solid #4285f4; }
+        .source-naver { border-left: 3px solid #03c75a; }
+        .source-daum { border-left: 3px solid #ffcd36; }
+    </style>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen">
+    <!-- 네비게이션 -->
+    <nav class="bg-gray-900 border-b border-gray-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                <a href="/" class="text-xl font-bold text-blue-400 hover:text-blue-300 transition">
+                    &#128240; 뉴스 대시보드
+                </a>
+                <div class="flex items-center gap-4">
+                    <a href="/" class="text-sm text-gray-300 hover:text-white transition">대시보드</a>
+                    <a href="/keywords" class="text-sm text-gray-300 hover:text-white transition">키워드 관리</a>
+                    {% if ANTHROPIC_API_KEY %}
+                    <span class="text-xs bg-green-900 text-green-300 px-2 py-1 rounded">AI 요약 활성</span>
+                    {% else %}
+                    <span class="text-xs bg-gray-800 text-gray-500 px-2 py-1 rounded">기본 요약</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="text-center text-gray-600 text-xs py-4 border-t border-gray-800">
+        뉴스 대시보드 &mdash; 키워드 기반 뉴스 수집 &amp; AI 요약
+    </footer>
+</body>
+</html>

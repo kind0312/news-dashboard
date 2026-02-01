@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <!-- 상단: 필터 + 새로고침 -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+            <!-- 키워드 탭 -->
+            <a href="/"
+               class="px-3 py-1.5 text-sm rounded-lg transition
+                      {% if not current_keyword_id %}bg-blue-600 text-white{% else %}bg-gray-800 text-gray-400 hover:bg-gray-700{% endif %}">
+                전체
+            </a>
+            {% for kw in keywords %}
+            <a href="/?keyword_id={{ kw.id }}{% if current_source %}&source={{ current_source }}{% endif %}"
+               class="px-3 py-1.5 text-sm rounded-lg transition
+                      {% if current_keyword_id == kw.id %}bg-blue-600 text-white{% else %}bg-gray-800 text-gray-400 hover:bg-gray-700{% endif %}">
+                {{ kw.name }}
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- 소스 필터 -->
+            <select onchange="filterBySource(this.value)"
+                    class="bg-gray-800 text-gray-300 text-sm rounded-lg px-3 py-1.5 border border-gray-700 focus:border-blue-500 focus:outline-none">
+                <option value="" {% if not current_source %}selected{% endif %}>모든 소스</option>
+                <option value="google" {% if current_source == 'google' %}selected{% endif %}>Google</option>
+                <option value="naver" {% if current_source == 'naver' %}selected{% endif %}>Naver</option>
+                <option value="daum" {% if current_source == 'daum' %}selected{% endif %}>Daum</option>
+            </select>
+
+            <!-- 새로고침 버튼 -->
+            {% if current_keyword_id %}
+            <button hx-post="/refresh/{{ current_keyword_id }}"
+                    hx-target="#news-list"
+                    hx-indicator="#refresh-spinner"
+                    class="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded-lg transition">
+                <span id="refresh-spinner" class="htmx-indicator">
+                    <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                </span>
+                새로고침
+            </button>
+            {% else %}
+            <button hx-post="/refresh"
+                    hx-target="#news-list"
+                    hx-indicator="#refresh-spinner"
+                    class="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-sm px-4 py-1.5 rounded-lg transition">
+                <span id="refresh-spinner" class="htmx-indicator">
+                    <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                </span>
+                전체 새로고침
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not keywords %}
+    <div class="text-center py-20">
+        <p class="text-gray-500 text-lg mb-4">등록된 키워드가 없습니다.</p>
+        <a href="/keywords" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">
+            키워드 등록하기
+        </a>
+    </div>
+    {% else %}
+    <!-- 뉴스 목록 -->
+    <div id="news-list">
+        {% include "partials/news_list.html" %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- 요약 모달 -->
+<div id="summary-modal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4"
+     onclick="if(event.target===this) closeSummaryModal()">
+    <div class="bg-gray-900 rounded-xl border border-gray-700 max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6">
+        <div class="flex justify-between items-start mb-4">
+            <h3 class="text-lg font-bold text-white">기사 요약</h3>
+            <button onclick="closeSummaryModal()" class="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
+        </div>
+        <div id="summary-content">
+            <div class="flex items-center gap-2 text-gray-400">
+                <svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                요약을 생성하고 있습니다...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function filterBySource(source) {
+    let url = '/?';
+    {% if current_keyword_id %}
+    url += 'keyword_id={{ current_keyword_id }}&';
+    {% endif %}
+    if (source) url += 'source=' + source;
+    window.location.href = url;
+}
+
+function openSummary(articleId) {
+    const modal = document.getElementById('summary-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.getElementById('summary-content').innerHTML =
+        '<div class="flex items-center gap-2 text-gray-400">' +
+        '<svg class="animate-spin h-5 w-5" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>' +
+        '요약을 생성하고 있습니다...</div>';
+
+    fetch('/articles/' + articleId + '/summary')
+        .then(r => r.text())
+        .then(html => {
+            document.getElementById('summary-content').innerHTML = html;
+        });
+}
+
+function closeSummaryModal() {
+    const modal = document.getElementById('summary-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeSummaryModal();
+});
+</script>
+{% endblock %}
